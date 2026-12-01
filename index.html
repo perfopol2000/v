@@ -6,11 +6,20 @@ body{display:flex;align-items:center;justify-content:center;flex-direction:colum
 video{max-width:100%;max-height:100vh;display:none}
 #f{display:none;text-align:center}input{font-size:18px;padding:10px;width:80%;max-width:360px;border-radius:8px;border:0}
 button{font-size:18px;padding:10px 18px;margin-top:12px;border-radius:8px;border:0}</style></head><body>
-<div id="m">&hellip;</div>
+<div id="m">&#321;adowanie&hellip;</div>
 <form id="f"><div>Wpisz kod</div><input id="c" autocomplete="off" autocapitalize="none" spellcheck="false"><br><button>OK</button></form>
 <video id="v" controls playsinline loop></video>
 <script>
 const $=id=>document.getElementById(id);
+async function load(n){
+  const r=await fetch(n+'.bin'); if(!r.ok) throw 0;
+  const total=+r.headers.get('content-length')||0;
+  if(!r.body||!total) return new Uint8Array(await r.arrayBuffer());
+  const rd=r.body.getReader(), ch=[]; let got=0;
+  for(;;){const s=await rd.read(); if(s.done) break; ch.push(s.value); got+=s.value.length;
+    $('m').textContent='\u0141adowanie '+Math.min(99,Math.round(got/total*100))+'%';}
+  const out=new Uint8Array(got); let o=0; for(const c of ch){out.set(c,o); o+=c.length;} return out;
+}
 async function go(code){
   const v0=$('v'); v0.pause(); v0.style.display='none'; v0.removeAttribute('src'); v0.load();
   try{
@@ -18,8 +27,8 @@ async function go(code){
     const i=code.indexOf('.'); if(i<1) throw 0;
     const n=code.slice(0,i), key=code.slice(i+1);
     $('m').style.display='';$('f').style.display='none';
-    const r=await fetch(n+'.bin'); if(!r.ok) throw 0;
-    const b=new Uint8Array(await r.arrayBuffer());
+    $('m').textContent='\u0141adowanie\u2026';
+    const b=await load(n);
     const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key));
     const k=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']);
     const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));
