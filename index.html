@@ -1,7 +1,7 @@
-<!doctype html><html lang="pl"><head><script>(function(){var q=new URLSearchParams(location.search).get("now");if(!q)return;var off=new Date(q).getTime()-Date.now(),D=Date;window.Date=function(){var a=arguments;return a.length?new(Function.prototype.bind.apply(D,[null].concat([].slice.call(a))))():new D(D.now()+off)};Date.prototype=D.prototype;Date.now=function(){return D.now()+off};})();</script><meta charset="utf-8">
+<!doctype html><html lang="pl" translate="no"><head><meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="only light"><meta name="theme-color" content="#10241a"><title>Wesołych Świąt</title>
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no"><meta name="google" content="notranslate"><meta name="color-scheme" content="only light"><meta name="theme-color" content="#10241a"><title>Wesołych Świąt</title>
 <style>
 :root{
   --vh:100vh;
@@ -82,8 +82,8 @@ body.film #fs{visibility:visible}
 .blokodl{flex:0 0 var(--oh,0px);height:var(--oh,0px)}
 body.film.dz{--dh:30px}body.film.od{--oh:62px}
 body.film.dz .blokd,body.film.od .blokodl{display:flex}
-.dnia1{font:italic 400 clamp(18px,5vmin,24px)/1 Georgia,"Noto Serif","Times New Roman",serif;color:#f3dca3;text-shadow:0 1px 0 #0008}
-.dnia1 b{font-weight:700;padding:0 .25em;color:#ffe9b0}
+.dnia1{display:flex;justify-content:center;align-items:baseline;gap:.3em;font:italic 400 clamp(18px,5vmin,24px)/1 Georgia,"Noto Serif","Times New Roman",serif;color:#f3dca3;text-shadow:0 1px 0 #0008}
+.dnia1 b{font-weight:700;color:#ffe9b0}
 .kaf{display:flex;align-items:center;gap:8px;margin-top:6px;color:#e4cf98;font:italic 400 clamp(14px,3.9vmin,16px)/1 Georgia,"Noto Serif",serif;text-shadow:0 1px 0 #0008}
 .kaf .kt{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:54px;padding:5px 8px 4px;border:1.5px solid #c79a4b;border-radius:8px;
   background:linear-gradient(180deg,#1b3a2a,#0d2217);box-shadow:inset 0 0 0 2px #f6e2a822,0 1px 4px #0008}
@@ -91,6 +91,18 @@ body.film.dz .blokd,body.film.od .blokodl{display:flex}
 .kaf .kt small{font:600 10px/1 -apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.1em;color:#d9c48a;margin-top:3px;text-transform:uppercase}
 .kaf .ws{font-size:clamp(18px,5vmin,22px);font-weight:700;color:#ffe9b0;margin-top:6px}
 .znaczek,.odl{display:none}
+/* liczby i daty rysowane z CSS (data-t), nie jako tekst: przeglądarka telefonu nie zrobi z nich "adresu" ani linku do Map Google */
+[data-t]::before{content:attr(data-t)}
+.blokd,.blokodl,#zam,.znaczek,.odl{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;pointer-events:none}
+/* blokada do daty: panel w polu filmu */
+#zam{display:none;position:relative;text-align:center;padding:0 14px;color:#f3dca3;font-family:Georgia,"Noto Serif","Times New Roman",serif}
+body.zamk #zam{display:block}
+#zam svg{display:block;margin:0 auto 8px;width:clamp(30px,9vmin,46px);height:auto;color:#e9c77b}
+#zam .z1{display:flex;justify-content:center;align-items:baseline;gap:.3em;font-style:italic;font-size:clamp(18px,5vmin,24px);line-height:1.1}
+#zam .z1 b{font-weight:700;color:#ffe9b0}
+#zam .z2{margin-top:9px;font-size:clamp(15px,4.2vmin,19px);line-height:1.35;color:#e4cf98}
+#zam .z2 b{color:#ffe9b0}
+#zam .z3{margin-top:10px;font-style:italic;font-size:clamp(13px,3.6vmin,16px);color:#cdb97f}
 /* telefon poziomo: tytuł i kafelki znikają; dzień jako znaczek w rogu, odliczanie w wąskim pasku na dole */
 @media (orientation:landscape) and (max-height:520px){
   body.film.dz{--dh:0px}body.film.od{--oh:0px}
@@ -120,6 +132,7 @@ body.film.dz .blokd,body.film.od .blokodl{display:flex}
       <form id="f"><div>Wpisz kod</div><input id="c" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Kod"><br><button>OK</button></form>
       <video id="v" muted playsinline loop preload="auto" controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback></video>
       <button id="p" type="button">Odtwórz</button>
+      <div id="zam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.7" r="1" fill="currentColor"/></svg><div class="z1" id="zd"></div><div class="z2">Ta animacja odblokuje się<br><b id="zk"></b> o północy</div><div class="z3" id="zo"></div></div>
     </div>
   </div>
   <svg class="gal" id="galF" aria-hidden="true"></svg>
@@ -294,29 +307,63 @@ async function go(code){
 })();
 
 $('f').addEventListener('submit',e=>{e.preventDefault();location.hash=$('c').value.trim();});
-addEventListener('hashchange',()=>go(location.hash.slice(1)));
-if(location.hash.length>2) go(location.hash.slice(1)); else {$('m').style.display='none';$('f').style.display='block';}
 
-/* Dzień z 24: numer z dni.json ({"dzień":[numery zdjęć]}, np. {"1":[29,3],"2":[26]}). Brak pliku lub numeru = bez dnia.
-   Odliczanie do Wigilii: 24.12 o 18:00 wg zegara telefonu, od 1.11; po 18:00 do końca grudnia "Wesołych Świąt!". */
+/* Dzień z 24, blokada do daty i odliczanie do Wigilii. Czas: nagłówek Date serwera (nie zegar telefonu), strefa Europe/Warsaw.
+   dni.json: {"rok":2026,"blokada":true,"1":[29,3],"2":[26],...} = dzień grudnia -> numery zdjęć. Brak pliku = bez dnia i bez blokady.
+   Blokada: zdjęcie z dnia N odblokowuje się N grudnia o północy (czas warszawski); "blokada":false wyłącza ją. */
 (function(){
-  const B=document.body, MAP={};
-  const num=()=>{const m=/^#?0*(\d+)\./.exec(location.hash);return m?+m[1]:0;};
+  const B=document.body, MAP={}; let ROK=2026, BLOK=true, ofs=0;
+  const num=s=>{const m=/^#?0*(\d+)\./.exec((s||'').trim());return m?+m[1]:0;};
+  const T=(t,g)=>{g=g||'span';return '<'+g+' data-t="'+t+'"></'+g+'>';};
+  const pl=(n,a,b,c)=>{const m=n%100,u=n%10;return n===1?a:(u>=2&&u<=4&&!(m>=12&&m<=14))?b:c;};
+  let FMT=null;
+  try{FMT=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Warsaw',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'});}catch(e){}
+  const teraz=()=>Date.now()+ofs;
+  function waw(ms){   // ściana zegara w Warszawie; awaryjnie zegar telefonu
+    const d=new Date(ms),o={};
+    if(FMT){for(const p of FMT.formatToParts(d))if(p.type!=='literal')o[p.type]=+p.value;o.hour%=24;}
+    else{o.year=d.getFullYear();o.month=d.getMonth()+1;o.day=d.getDate();o.hour=d.getHours();o.minute=d.getMinutes();o.second=d.getSeconds();}
+    return o;
+  }
+  const sciana=o=>Date.UTC(o.year,o.month-1,o.day,o.hour,o.minute,o.second);
+  const zegar=()=>fetch('dni.json?t='+Date.now(),{method:'HEAD',cache:'no-store'}).then(r=>{const s=Date.parse(r.headers.get('date'));if(s)ofs=s-Date.now();}).catch(()=>{});
+  const dni=()=>fetch('dni.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>{
+    if(+j.rok>2000)ROK=+j.rok; if(j.blokada===false)BLOK=false;
+    for(const d in j) if(+d>=1&&+d<=24&&Array.isArray(j[d])) for(const p of j[d]) MAP[+p]=+d;
+  });
   function dzien(){
-    const d=MAP[num()]||0;
-    $('dnia1').innerHTML=d?'Dzień <b>'+d+'</b> z 24':'';
-    $('znaczek').textContent=d?d+'/24':'';
+    const d=MAP[num(location.hash.slice(1))]||0;
+    $('dnia1').innerHTML=d?T('Dzień')+T(d,'b')+T('z 24'):'';
+    $('znaczek').dataset.t=d?d+'/24':'';
     B.classList.toggle('dz',!!d);
   }
-  fetch('dni.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{
-    for(const d in j) if(+d>=1&&+d<=24&&Array.isArray(j[d])) for(const p of j[d]) MAP[+p]=+d;
-  }).catch(()=>{}).then(dzien);
+  const GOT=Promise.all([zegar(),dni()]).then(dzien);
   addEventListener('hashchange',dzien);
 
-  const pl=(n,a,b,c)=>{const m=n%100,u=n%10;return n===1?a:(u>=2&&u<=4&&!(m>=12&&m<=14))?b:c;};
-  const kt=(n,l)=>'<div class="kt"><b>'+n+'</b><small>'+l+'</small></div>';
+  // blokada: ile ms do północy N grudnia (0 = odblokowane)
+  const zamek=d=>{if(!BLOK||!d)return 0;const t=sciana(waw(teraz())),od=Date.UTC(ROK,11,d,0,0,0);return od>t?od-t:0;};
+  const zostalo=ms=>{const m=Math.floor(ms/60000),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;
+    return m<1?'mniej niż minuta':d>0?d+' '+(d===1?'dzień':'dni')+' '+h+' '+pl(h,'godzina','godziny','godzin')
+      :h>0?h+' '+pl(h,'godzina','godziny','godzin')+' '+mi+' '+pl(mi,'minuta','minuty','minut'):mi+' '+pl(mi,'minuta','minuty','minut');};
+  function pokazZamek(d,ms){
+    const v=$('v');v.pause();v.style.display='none';v.removeAttribute('src');v.load();
+    $('m').style.display='none';$('f').style.display='none';
+    $('zd').innerHTML=T('Dzień')+T(d,'b')+T('z 24');
+    $('zk').dataset.t=d+' grudnia';
+    $('zo').dataset.t='Do odblokowania: '+zostalo(ms);
+    B.classList.add('zamk');
+  }
+  window.bramka=async function(code){
+    await GOT;
+    const d=MAP[num(code)]||0,ms=zamek(d);
+    if(ms>0){pokazZamek(d,ms);return;}
+    B.classList.remove('zamk');
+    go(code);
+  };
+
+  const kt=(n,l)=>'<div class="kt">'+T(n,'b')+T(l,'small')+'</div>';
   function tick(){
-    const now=new Date(),ms=new Date(now.getFullYear(),11,24,18,0,0)-now,mc=now.getMonth();
+    const w=waw(teraz()),ms=Date.UTC(w.year,11,24,18,0,0)-sciana(w),mc=w.month-1;
     let kaf='',odl='';
     if(ms>0&&mc>=10){
       const min=Math.floor(ms/60000),d=Math.floor(min/1440),h=Math.floor(min%1440/60),mi=min%60;
@@ -327,15 +374,21 @@ if(location.hash.length>2) go(location.hash.slice(1)); else {$('m').style.displa
         kaf=kt(h,'godz.')+kt(mi,'min');
         odl=h+' '+pl(h,'godzina','godziny','godzin')+' '+mi+' '+pl(mi,'minuta','minuty','minut');
       }
-      kaf='<span>do Wigilii</span>'+kaf;odl='Do Wigilii zostało <b>'+odl+'</b>';
+      kaf=T('do Wigilii')+kaf;odl=T('Do Wigilii zostało')+' '+T(odl,'b');
     }else if(ms<=0&&mc===11){
-      kaf='<span class="ws">Wesołych Świąt!</span>';odl='<b>Wesołych Świąt!</b>';
+      kaf='<span class="ws" data-t="Wesołych Świąt!"></span>';odl=T('Wesołych Świąt!','b');
     }
     if($('kaf').innerHTML!==kaf)$('kaf').innerHTML=kaf;
     if($('odl').innerHTML!==odl)$('odl').innerHTML=odl;
     B.classList.toggle('od',!!kaf);
+    if(B.classList.contains('zamk')){   // otwarta strona z blokadą: odświeżaj licznik, odblokuj o północy
+      const h=location.hash.slice(1),z=zamek(MAP[num(h)]||0);
+      if(z>0)$('zo').dataset.t='Do odblokowania: '+zostalo(z);else bramka(h);
+    }
   }
-  tick();setInterval(tick,20000);
+  GOT.then(tick);tick();setInterval(tick,20000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});
 })();
+addEventListener('hashchange',()=>bramka(location.hash.slice(1)));
+if(location.hash.length>2) bramka(location.hash.slice(1)); else {$('m').style.display='none';$('f').style.display='block';}
 </script></body></html>
