@@ -1,0 +1,32 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>&#8203;</title>
+<style>html,body{margin:0;height:100%;background:#000;color:#ddd;font:16px -apple-system,Segoe UI,Roboto,sans-serif}
+body{display:flex;align-items:center;justify-content:center;flex-direction:column}
+video{max-width:100%;max-height:100vh;display:none}
+#f{display:none;text-align:center}input{font-size:18px;padding:10px;width:80%;max-width:360px;border-radius:8px;border:0}
+button{font-size:18px;padding:10px 18px;margin-top:12px;border-radius:8px;border:0}</style></head><body>
+<div id="m">&hellip;</div>
+<form id="f"><div>Wpisz kod</div><input id="c" autocomplete="off" autocapitalize="none" spellcheck="false"><br><button>OK</button></form>
+<video id="v" controls playsinline loop></video>
+<script>
+const $=id=>document.getElementById(id);
+async function go(code){
+  try{
+    code=code.trim().toLowerCase();
+    const i=code.indexOf('.'); if(i<1) throw 0;
+    const n=code.slice(0,i), key=code.slice(i+1);
+    $('m').style.display='';$('f').style.display='none';
+    const r=await fetch(n+'.bin'); if(!r.ok) throw 0;
+    const b=new Uint8Array(await r.arrayBuffer());
+    const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key));
+    const k=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']);
+    const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));
+    const v=$('v'); v.src=URL.createObjectURL(new Blob([p],{type:'video/mp4'}));
+    $('m').style.display='none'; v.style.display='block'; v.play().catch(()=>{});
+  }catch(e){ $('m').style.display='none'; $('f').style.display='block'; }
+}
+$('f').addEventListener('submit',e=>{e.preventDefault();location.hash=$('c').value.trim();});
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+if(location.hash.length>2) go(location.hash.slice(1)); else {$('m').style.display='none';$('f').style.display='block';}
+</script></body></html>
