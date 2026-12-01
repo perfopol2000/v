@@ -1,14 +1,101 @@
 <!doctype html><html lang="pl"><head><meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>&#8203;</title>
-<style>html,body{margin:0;height:100%;background:#000;color:#ddd;font:16px -apple-system,Segoe UI,Roboto,sans-serif}
-body{display:flex;align-items:center;justify-content:center;flex-direction:column}
-video{max-width:100%;max-height:100vh;display:none}
-#f{display:none;text-align:center}input{font-size:18px;padding:10px;width:80%;max-width:360px;border-radius:8px;border:0}
-button{font-size:18px;padding:10px 18px;margin-top:12px;border-radius:8px;border:0}</style></head><body>
-<div id="m">&#321;adowanie&hellip;</div>
-<form id="f"><div>Wpisz kod</div><input id="c" autocomplete="off" autocapitalize="none" spellcheck="false"><br><button>OK</button></form>
-<video id="v" controls playsinline loop></video>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="only light"><meta name="theme-color" content="#10241a"><title>Wesołych Świąt</title>
+<style>
+:root{
+  --vh:100vh;
+  --gm:clamp(16px,5vmin,32px);            /* margines na girlandę wokół ramy (do krawędzi ekranu) */
+  --P:clamp(5px,1.6vmin,9px);             /* passe-partout wokół filmu */
+  --nap:clamp(52px,11vmin,84px);          /* wysokość napisu nad ramą */
+  --fsh:50px;                             /* miejsce na przycisk pod ramą */
+  --sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
+}
+@supports (height:100dvh){:root{--vh:100dvh}}
+/* telefon poziomo: nic nie zabiera wysokości filmowi */
+@media (orientation:landscape) and (max-height:520px){:root{--gm:clamp(14px,4.4vmin,24px);--nap:0px;--fsh:0px}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#08140e;color:#f3dca3;
+  font:17px -apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;-webkit-text-size-adjust:100%}
+body{height:var(--vh);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:var(--st) var(--sr) var(--sb) var(--sl);
+  background:radial-gradient(120% 90% at 50% 40%,#2b5a45 0%,#17352a 52%,#08140e 100%)}
+#snieg{position:fixed;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none}
+
+.napis{position:relative;z-index:1;flex:0 0 var(--nap);height:var(--nap);margin:0;padding-bottom:calc(var(--gm)*.7);
+  display:flex;align-items:flex-end;gap:.6em;font:italic 400 calc(var(--nap)*.46)/1 Georgia,"Noto Serif","Times New Roman",serif;
+  color:#f3dca3;letter-spacing:.02em;white-space:nowrap;text-shadow:0 1px 0 #0008,0 0 18px #f3dca340}
+.napis::before,.napis::after{content:"";width:clamp(16px,6vw,56px);height:1px;margin-bottom:.35em;background:linear-gradient(90deg,transparent,#f3dca3)}
+.napis::after{transform:scaleX(-1)}
+@media (orientation:landscape) and (max-height:520px){.napis{display:none}}
+
+.wrap{position:relative;flex:none;margin:calc(var(--gm) + 6px) 0 var(--gm)}   /* +6 px u góry na kokardę */
+/* passe-partout: złota obwódka, krem, cienka ciemna linia przy filmie */
+.rama{position:relative;z-index:1;padding:var(--P);border:2px solid transparent;border-radius:2px;
+  background:linear-gradient(#f7efdc,#f7efdc) padding-box,linear-gradient(135deg,#f6e2a8,#c79a4b 50%,#ecd08a) border-box;
+  box-shadow:0 12px 28px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.5)}
+.pole{--ar:1.42;
+  --a:calc(100vw - var(--sl) - var(--sr) - var(--gm)*2 - var(--P)*2 - 4px);
+  --b:calc(var(--vh) - var(--st) - var(--sb) - var(--nap) - var(--fsh) - var(--gm)*2 - 6px - var(--P)*2 - 4px);
+  width:min(var(--a),calc(var(--b)*var(--ar)));height:min(calc(var(--a)/var(--ar)),var(--b));
+  position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:linear-gradient(180deg,#1b3327,#0b1711);box-shadow:0 0 0 1px #3a2613,inset 0 0 18px #000}
+.gal{position:absolute;pointer-events:none;overflow:visible}
+#galB{z-index:0}#galF{z-index:2}
+#lampki{position:absolute;left:0;top:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.l{position:absolute;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;
+  background:radial-gradient(circle at 36% 30%,#fffdf2 0 14%,#ffe08a 52%,#e9a93a 100%);box-shadow:0 0 0 .5px #0006}
+.l::after{content:"";position:absolute;left:-110%;top:-110%;width:320%;height:320%;border-radius:50%;
+  background:radial-gradient(circle,#ffd36b 0,transparent 62%);opacity:.6;animation:mig 3.4s ease-in-out infinite alternate;animation-delay:var(--o)}
+@keyframes mig{0%{opacity:.2}55%{opacity:.5}100%{opacity:.85}}
+
+#m{position:relative;font-size:1.15rem;letter-spacing:.03em;color:#f3dca3;text-align:center;padding:0 12px}
+#f{display:none;text-align:center;width:100%;padding:0 14px;font-size:1.1rem;color:#f3dca3}
+#f div{margin-bottom:10px}
+input{font:inherit;font-size:18px;padding:11px 12px;width:100%;max-width:340px;border-radius:10px;border:2px solid #c79a4b;
+  background:#fffaf0;color:#2a1a0c;text-align:center;outline:0}
+input:focus{border-color:#f3dca3;box-shadow:0 0 0 3px #f3dca355}
+#f button{font:inherit;font-size:18px;font-weight:600;padding:10px 34px;margin-top:10px;border-radius:10px;border:0;
+  background:#a3272b;color:#fff6e6;box-shadow:0 2px 0 #5e1215}
+#v{display:none;position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#000;
+  -webkit-tap-highlight-color:transparent}
+#p{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);align-items:center;gap:.55em;
+  font:inherit;font-size:clamp(20px,5.5vmin,28px);font-weight:600;padding:.6em 1.15em .6em .95em;border-radius:999px;
+  border:2px solid #f3dca3;background:rgba(122,24,28,.93);color:#fff6e6;box-shadow:0 6px 22px #000a;white-space:nowrap;cursor:pointer}
+#p::before{content:"";border-style:solid;border-width:.42em 0 .42em .7em;border-color:transparent transparent transparent currentColor}
+.pole.stop #p{display:flex}
+
+/* przycisk pełnego ekranu pod ramą (tylko gdy film jest widoczny, tylko w pionie) */
+.fsb{position:relative;z-index:1;flex:0 0 var(--fsh);height:var(--fsh);display:flex;align-items:center;justify-content:center}
+#fs{visibility:hidden;display:inline-flex;align-items:center;gap:.5em;font:inherit;font-size:16px;font-weight:600;color:#f3dca3;
+  padding:9px 18px;border-radius:999px;border:1.5px solid #c79a4b;background:rgba(10,24,16,.6);cursor:pointer}
+#fs svg{width:1.1em;height:1.1em}
+body.film #fs{visibility:visible}
+@media (orientation:landscape) and (max-height:520px){.fsb{display:none}}
+@media (prefers-reduced-motion:reduce){.l::after{animation:none;opacity:.55}#snieg{display:none}}
+</style></head><body>
+<canvas id="snieg" aria-hidden="true"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="jag" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#f0606a"/><stop offset=".55" stop-color="#c3232d"/><stop offset="1" stop-color="#7d1119"/></radialGradient>
+<linearGradient id="kok" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8343d"/><stop offset="1" stop-color="#9c1820"/></linearGradient>
+</defs></svg>
+
+<h1 class="napis">Wesołych Świąt</h1>
+<div class="wrap" id="wrap">
+  <svg class="gal" id="galB" aria-hidden="true"></svg>
+  <div class="rama" id="rama">
+    <div class="pole" id="pole">
+      <div id="m">Ładowanie…</div>
+      <form id="f"><div>Wpisz kod</div><input id="c" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Kod"><br><button>OK</button></form>
+      <video id="v" muted playsinline loop preload="auto" controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback></video>
+      <button id="p" type="button">Odtwórz</button>
+    </div>
+  </div>
+  <svg class="gal" id="galF" aria-hidden="true"></svg>
+  <div id="lampki" aria-hidden="true"></div>
+</div>
+<div class="fsb"><button id="fs" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Pełny ekran</button></div>
 <script>
 const $=id=>document.getElementById(id);
 async function load(n){
@@ -17,7 +104,7 @@ async function load(n){
   if(!r.body||!total) return new Uint8Array(await r.arrayBuffer());
   const rd=r.body.getReader(), ch=[]; let got=0;
   for(;;){const s=await rd.read(); if(s.done) break; ch.push(s.value); got+=s.value.length;
-    $('m').textContent='\u0141adowanie '+Math.min(99,Math.round(got/total*100))+'%';}
+    $('m').textContent='Ładowanie '+Math.min(99,Math.round(got/total*100))+'%';}
   const out=new Uint8Array(got); let o=0; for(const c of ch){out.set(c,o); o+=c.length;} return out;
 }
 async function go(code){
@@ -27,7 +114,7 @@ async function go(code){
     const i=code.indexOf('.'); if(i<1) throw 0;
     const n=code.slice(0,i), key=code.slice(i+1);
     $('m').style.display='';$('f').style.display='none';
-    $('m').textContent='\u0141adowanie\u2026';
+    $('m').textContent='Ładowanie…';
     const b=await load(n);
     const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key));
     const k=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']);
@@ -36,6 +123,145 @@ async function go(code){
     $('m').style.display='none'; v.style.display='block'; v.play().catch(()=>{});
   }catch(e){ $('m').style.display='none'; $('f').style.display='block'; }
 }
+
+/* ---- ramka: proporcje pola, przycisk Odtwórz, pełny ekran, girlanda, lampki, śnieg (bez zmian w load/go) ---- */
+(function(){
+  const v=$('v'), pole=$('pole'), rama=$('rama'), wrap=$('wrap'), lampki=$('lampki'), gB=$('galB'), gF=$('galF'), fs=$('fs');
+  const cicho=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const widac=()=>v.style.display==='block'&&v.getAttribute('src');
+  let tm=0, ar=1.42;
+
+  v.addEventListener('loadedmetadata',()=>{
+    if(v.videoWidth&&v.videoHeight){ar=v.videoWidth/v.videoHeight;pole.style.setProperty('--ar',ar.toFixed(4));}
+    document.body.classList.add('film');
+    przelicz();
+  });
+  // jeśli autoodtwarzanie zostało zablokowane, pokaż duży przycisk
+  v.addEventListener('loadeddata',()=>{clearTimeout(tm);tm=setTimeout(()=>{if(widac()&&v.paused)pole.classList.add('stop');},350);});
+  v.addEventListener('pause',()=>{if(widac())pole.classList.add('stop');});
+  v.addEventListener('play',()=>pole.classList.remove('stop'));
+  v.addEventListener('playing',()=>pole.classList.remove('stop'));
+  v.addEventListener('emptied',()=>{clearTimeout(tm);pole.classList.remove('stop');pole.style.removeProperty('--ar');
+    document.body.classList.remove('film');przelicz();});
+  v.addEventListener('click',()=>{if(v.paused)v.play().catch(()=>{});else v.pause();});
+  v.addEventListener('contextmenu',e=>e.preventDefault());
+  $('p').addEventListener('click',()=>{v.muted=true;v.play().catch(()=>{});});
+
+  // pełny ekran: na Androidzie po wejściu obraca ekran do proporcji klipu
+  if(!(v.requestFullscreen||v.webkitEnterFullscreen)) fs.style.display='none';
+  fs.addEventListener('click',async()=>{
+    try{
+      if(document.fullscreenElement){await document.exitFullscreen();return;}
+      if(v.requestFullscreen){
+        await v.requestFullscreen();
+        try{await screen.orientation.lock(ar<.95?'portrait':'landscape');}catch(e){}
+      }else if(v.webkitEnterFullscreen){v.webkitEnterFullscreen();}
+      v.play().catch(()=>{});
+    }catch(e){}
+  });
+  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){try{screen.orientation.unlock();}catch(e){}}});
+
+  /* girlanda z gałązek iglaka (SVG generowany skryptem), jagody, kokarda, lampki */
+  const NS='http://www.w3.org/2000/svg';
+  const mk=(tag,at,par)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(par)par.appendChild(e);return e;};
+  const gen=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  const BACK=['#163d28','#1f5235','#2c6a44'], FRONT=['#1f5536','#2f7449','#4a9160','#78b684'];
+  const f1=x=>x.toFixed(1);
+  let ost='';
+  function przelicz(){
+    const W=rama.offsetWidth,H=rama.offsetHeight; if(!W||!H) return;
+    const sig=W+'x'+H; if(sig===ost) return; ost=sig;
+    const gm=parseFloat(getComputedStyle(wrap).marginBottom)||24, s=gm/34, d=13*s;
+    const P=(parseFloat(getComputedStyle(rama).paddingTop)||8)+2, G=Math.ceil(gm*2.6), cx=W/2;
+    for(const g of [gB,gF]){
+      g.setAttribute('viewBox',(-G)+' '+(-G)+' '+(W+2*G)+' '+(H+2*G));
+      g.style.left=-G+'px';g.style.top=-G+'px';g.style.width=(W+2*G)+'px';g.style.height=(H+2*G)+'px';g.textContent='';
+    }
+    const x1=W+d,y0=-d,y1=H+d;
+    const half=[[cx,y0],[x1,y0],[x1,y1],[cx,y1]];   // prawa połowa: od kokardy zgodnie z ruchem wskazówek do dołu
+    function probki(rand,step){
+      const out=[];let carry=step*.5;
+      for(let i=0;i<half.length-1;i++){
+        const a=half[i],b=half[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),t=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[t[1],-t[0]];
+        let u=carry;while(u<L){out.push({p:[a[0]+t[0]*u,a[1]+t[1]*u],t,n});u+=step*(1+(rand()-.5)*.35);}carry=u-L;
+      }
+      out.push({p:half[1],t:[.7071,.7071],n:[.7071,-.7071],k:1},{p:half[2],t:[-.7071,.7071],n:[.7071,.7071],k:1});
+      return out;
+    }
+    const lustro=(sm,m)=>m?{p:[W-sm.p[0],sm.p[1]],t:[-sm.t[0],sm.t[1]],n:[-sm.n[0],sm.n[1]],k:sm.k}:sm;
+    function warstwa(par,seed,pal,o){
+      const rand=gen(seed),lista=probki(rand,9*s*o.gest).reverse();   // od dołu do góry: bliżej kokardy zakrywa nasady
+      for(const sm0 of lista) for(const m of [0,1]){
+        const sm=lustro(sm0,m),t=sm.t,n=sm.n;
+        const al=(o.a0+rand()*(o.a1-o.a0))*Math.PI/180, len=(o.l0+rand()*(o.l1-o.l0))*s*(sm.k?1.25:1);
+        const dir=[t[0]*Math.cos(al)+n[0]*Math.sin(al),t[1]*Math.cos(al)+n[1]*Math.sin(al)];
+        const sx=sm.p[0]-n[0]*o.w0*s, sy=sm.p[1]-n[1]*o.w0*s, col=pal[(rand()*pal.length)|0], ns=2.2*s;
+        let dd='';
+        for(let u=ns;u<len;u+=ns){
+          const qx=sx+dir[0]*u,qy=sy+dir[1]*u,ln=(11-6*u/len)*s;
+          for(const sd of [1,-1]){const b=(30+rand()*25)*Math.PI/180*sd,c=Math.cos(b),si=Math.sin(b);
+            dd+='M'+f1(qx)+' '+f1(qy)+'l'+f1((dir[0]*c-dir[1]*si)*ln)+' '+f1((dir[0]*si+dir[1]*c)*ln);}
+        }
+        mk('path',{d:'M'+f1(sx)+' '+f1(sy)+'l'+f1(dir[0]*len)+' '+f1(dir[1]*len),stroke:'#5a3d22','stroke-width':f1(1.5*s*10)/10,'stroke-linecap':'round',fill:'none'},par);
+        mk('path',{d:dd,stroke:col,'stroke-width':f1(o.sw*s*10)/10,'stroke-linecap':'round',fill:'none'},par);
+      }
+    }
+    // przewód lampek
+    mk('rect',{x:-d,y:-d,width:W+2*d,height:H+2*d,rx:3,fill:'none',stroke:'#0f2418','stroke-width':f1(1.4*s*10)/10},gB);
+    warstwa(gB,11,BACK,{a0:17,a1:55,l0:24,l1:41,w0:0,sw:1.7,gest:1});
+    warstwa(gF,23,FRONT,{a0:10,a1:42,l0:14,l1:27,w0:3.5,sw:1.35,gest:1.25});
+    // jagody: grona po 2-3
+    const rj=gen(5), bs=probki(rj,34*s).filter(x=>!x.k);
+    for(const sm0 of bs) for(const m of [0,1]){
+      const sm=lustro(sm0,m),k=2+((rj()*2)|0),r0=Math.max(2,2.9*s);
+      for(let i=0;i<k;i++){
+        const ox=(rj()-.5)*6*s,oy=(rj()-.5)*6*s,r=r0*(.85+rj()*.3),px=sm.p[0]+sm.t[0]*ox+sm.n[0]*(oy+d*.15),py=sm.p[1]+sm.t[1]*ox+sm.n[1]*(oy+d*.15);
+        mk('circle',{cx:f1(px),cy:f1(py),r:f1(r),fill:'url(#jag)'},gF);
+        mk('circle',{cx:f1(px-r*.3),cy:f1(py-r*.35),r:f1(r*.26),fill:'#fff','fill-opacity':.7},gF);
+      }
+    }
+    // kokarda u góry na środku, końce wstążki kończą się na passe-partout
+    const bw=Math.max(.75,s*1.15), T=(d+P*.8)/bw, kg=mk('g',{transform:'translate('+f1(cx)+' '+f1(y0)+') scale('+bw.toFixed(3)+')'},gF);
+    for(const sg of [1,-1]){
+      const q=sg===1?'':'scale(-1 1)';
+      mk('path',{d:'M0 0C-6 -14 -26 -22 -34 -14C-40 -6 -30 6 -4 3Z',fill:'url(#kok)',stroke:'#7d1119','stroke-width':.8,transform:q},kg);
+      mk('path',{d:'M-2 3L-12 '+f1(T)+'L-6 '+f1(T-3.5)+'L-1 '+f1(T+1)+'L1 4Z',fill:'url(#kok)',stroke:'#7d1119','stroke-width':.8,transform:q},kg);
+    }
+    mk('rect',{x:-5.5,y:-5.5,width:11,height:11,rx:3,fill:'url(#kok)',stroke:'#e9c77b','stroke-width':1.3},kg);
+    // lampki co ok. 60 px po przewodzie (omijają kokardę)
+    const dl=Math.max(7,Math.min(11,11*s*1.1)),kr=Math.max(34,Math.min(62,62*s)),pts=[],xa=-d,xb=W+d,ya=-d,yb=H+d,bok=(ax,ay,bx,by)=>{
+      const L=Math.hypot(bx-ax,by-ay),n=Math.max(2,Math.round(L/kr));for(let i=0;i<n;i++){const u=(i+.5)/n;pts.push([ax+(bx-ax)*u,ay+(by-ay)*u]);}};
+    bok(xa,ya,xb,ya);bok(xb,ya,xb,yb);bok(xb,yb,xa,yb);bok(xa,yb,xa,ya);
+    let h='',i=0;
+    for(const [x,y] of pts){
+      if(y<=ya+1&&Math.abs(x-cx)<30*bw) continue;
+      h+='<i class="l" style="left:'+f1(x)+'px;top:'+f1(y)+'px;--d:'+f1(dl)+'px;--o:-'+((i*1.37)%3.4).toFixed(2)+'s"></i>';i++;
+    }
+    lampki.innerHTML=h;
+  }
+  if(window.ResizeObserver) new ResizeObserver(przelicz).observe(rama);
+  addEventListener('resize',przelicz);addEventListener('orientationchange',()=>setTimeout(przelicz,250));
+  przelicz();
+
+  // rzadki śnieg w tle, za ramą (nigdy na filmie)
+  if(!cicho){
+    const c=$('snieg'),x=c.getContext&&c.getContext('2d');
+    if(x){
+      let W=0,H=0,P=[],raf=0,last=0;
+      const N=34,nowy=(g)=>({x:Math.random()*W,y:g?-6:Math.random()*H,r:.5+Math.random()*1.3,s:14+Math.random()*22,f:Math.random()*6.3,a:.12+Math.random()*.38});
+      const rozm=()=>{const q=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*q;c.height=H*q;x.setTransform(q,0,0,q,0,0);
+        if(!P.length) for(let i=0;i<N;i++)P.push(nowy(0));};
+      const krok=(ts)=>{const dt=Math.min(.05,(ts-last)/1000||0);last=ts;x.clearRect(0,0,W,H);x.fillStyle='#fff';
+        for(let i=0;i<P.length;i++){const p=P[i];p.y+=p.s*dt;p.f+=dt*.8;p.x+=Math.sin(p.f)*8*dt;
+          if(p.y>H+6)P[i]=nowy(1);x.globalAlpha=p.a;x.beginPath();x.arc(p.x,p.y,p.r,0,6.3);x.fill();}
+        raf=requestAnimationFrame(krok);};
+      rozm();addEventListener('resize',rozm);
+      document.addEventListener('visibilitychange',()=>{cancelAnimationFrame(raf);if(!document.hidden){last=0;raf=requestAnimationFrame(krok);}});
+      raf=requestAnimationFrame(krok);
+    }
+  }
+})();
+
 $('f').addEventListener('submit',e=>{e.preventDefault();location.hash=$('c').value.trim();});
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 if(location.hash.length>2) go(location.hash.slice(1)); else {$('m').style.display='none';$('f').style.display='block';}
