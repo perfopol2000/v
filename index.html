@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><meta charset="utf-8">
+<!doctype html><html lang="pl"><head><script>(function(){var q=new URLSearchParams(location.search).get("now");if(!q)return;var off=new Date(q).getTime()-Date.now(),D=Date;window.Date=function(){var a=arguments;return a.length?new(Function.prototype.bind.apply(D,[null].concat([].slice.call(a))))():new D(D.now()+off)};Date.prototype=D.prototype;Date.now=function(){return D.now()+off};})();</script><meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="only light"><meta name="theme-color" content="#10241a"><title>Wesołych Świąt</title>
@@ -37,7 +37,7 @@ body{height:var(--vh);display:flex;flex-direction:column;align-items:center;just
   box-shadow:0 12px 28px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.5)}
 .pole{--ar:1.42;
   --a:calc(100vw - var(--sl) - var(--sr) - var(--gm)*2 - var(--P)*2 - 4px);
-  --b:calc(var(--vh) - var(--st) - var(--sb) - var(--nap) - var(--fsh) - var(--gm)*2 - 6px - var(--P)*2 - 4px);
+  --b:calc(var(--vh) - var(--st) - var(--sb) - var(--nap) - var(--fsh) - var(--dh,0px) - var(--oh,0px) - var(--gm)*2 - 6px - var(--P)*2 - 4px);
   width:min(var(--a),calc(var(--b)*var(--ar)));height:min(calc(var(--a)/var(--ar)),var(--b));
   position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;
   background:linear-gradient(180deg,#1b3327,#0b1711);box-shadow:0 0 0 1px #3a2613,inset 0 0 18px #000}
@@ -74,6 +74,34 @@ input:focus{border-color:#f3dca3;box-shadow:0 0 0 3px #f3dca355}
 body.film #fs{visibility:visible}
 @media (orientation:landscape) and (max-height:520px){.fsb{display:none}}
 @media (prefers-reduced-motion:reduce){.l::after{animation:none;opacity:.55}#snieg{display:none}}
+
+/* dzień z 24 (pod napisem) i odliczanie do Wigilii (pod ramą); widoczne tylko gdy film jest wyświetlony,
+   dzień tylko gdy numer zdjęcia jest w dni.json, odliczanie tylko od listopada do Wigilii */
+.blokd,.blokodl{position:relative;z-index:1;width:100%;display:none;flex-direction:column;align-items:center;justify-content:flex-start}
+.blokd{flex:0 0 var(--dh,0px);height:var(--dh,0px)}
+.blokodl{flex:0 0 var(--oh,0px);height:var(--oh,0px)}
+body.film.dz{--dh:30px}body.film.od{--oh:62px}
+body.film.dz .blokd,body.film.od .blokodl{display:flex}
+.dnia1{font:italic 400 clamp(18px,5vmin,24px)/1 Georgia,"Noto Serif","Times New Roman",serif;color:#f3dca3;text-shadow:0 1px 0 #0008}
+.dnia1 b{font-weight:700;padding:0 .25em;color:#ffe9b0}
+.kaf{display:flex;align-items:center;gap:8px;margin-top:6px;color:#e4cf98;font:italic 400 clamp(14px,3.9vmin,16px)/1 Georgia,"Noto Serif",serif;text-shadow:0 1px 0 #0008}
+.kaf .kt{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:54px;padding:5px 8px 4px;border:1.5px solid #c79a4b;border-radius:8px;
+  background:linear-gradient(180deg,#1b3a2a,#0d2217);box-shadow:inset 0 0 0 2px #f6e2a822,0 1px 4px #0008}
+.kaf .kt b{font:700 22px/1 Georgia,"Noto Serif",serif;color:#ffe9b0}
+.kaf .kt small{font:600 10px/1 -apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.1em;color:#d9c48a;margin-top:3px;text-transform:uppercase}
+.kaf .ws{font-size:clamp(18px,5vmin,22px);font-weight:700;color:#ffe9b0;margin-top:6px}
+.znaczek,.odl{display:none}
+/* telefon poziomo: tytuł i kafelki znikają; dzień jako znaczek w rogu, odliczanie w wąskim pasku na dole */
+@media (orientation:landscape) and (max-height:520px){
+  body.film.dz{--dh:0px}body.film.od{--oh:0px}
+  body.film.dz .blokd,body.film.od .kaf{display:none}
+  body.film.od .blokodl{display:block;position:static;z-index:auto}
+  body.film.dz .znaczek{display:block;position:absolute;z-index:5;left:2px;top:calc(var(--gm)*-1 - 3px);height:20px;padding:0 9px;border-radius:10px;
+    font:700 13px/20px Georgia,"Noto Serif",serif;color:#3a2613;background:linear-gradient(135deg,#f6e2a8,#c79a4b 55%,#ecd08a);box-shadow:0 1px 3px #0009}
+  body.film.od .odl{display:block;position:fixed;z-index:6;left:50%;bottom:2px;transform:translateX(-50%);height:17px;padding:0 11px;border-radius:9px;
+    border:1px solid #c79a4b88;background:rgba(8,20,14,.92);text-align:center;font:italic 400 12px/15px Georgia,"Noto Serif",serif;color:#e4cf98;white-space:nowrap}
+  .odl b{font-weight:700;color:#ffe9b0}
+}
 </style></head><body>
 <canvas id="snieg" aria-hidden="true"></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -82,7 +110,9 @@ body.film #fs{visibility:visible}
 </defs></svg>
 
 <h1 class="napis">Wesołych Świąt</h1>
+<div class="blokd" id="blokd"><div class="dnia1" id="dnia1"></div></div>
 <div class="wrap" id="wrap">
+  <div class="znaczek" id="znaczek"></div>
   <svg class="gal" id="galB" aria-hidden="true"></svg>
   <div class="rama" id="rama">
     <div class="pole" id="pole">
@@ -96,6 +126,7 @@ body.film #fs{visibility:visible}
   <div id="lampki" aria-hidden="true"></div>
 </div>
 <div class="fsb"><button id="fs" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Pełny ekran</button></div>
+<div class="blokodl" id="blokodl"><div class="odl" id="odl"></div><div class="kaf" id="kaf"></div></div>
 <script>
 const $=id=>document.getElementById(id);
 async function load(n){
@@ -265,4 +296,46 @@ async function go(code){
 $('f').addEventListener('submit',e=>{e.preventDefault();location.hash=$('c').value.trim();});
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 if(location.hash.length>2) go(location.hash.slice(1)); else {$('m').style.display='none';$('f').style.display='block';}
+
+/* Dzień z 24: numer z dni.json ({"dzień":[numery zdjęć]}, np. {"1":[29,3],"2":[26]}). Brak pliku lub numeru = bez dnia.
+   Odliczanie do Wigilii: 24.12 o 18:00 wg zegara telefonu, od 1.11; po 18:00 do końca grudnia "Wesołych Świąt!". */
+(function(){
+  const B=document.body, MAP={};
+  const num=()=>{const m=/^#?0*(\d+)\./.exec(location.hash);return m?+m[1]:0;};
+  function dzien(){
+    const d=MAP[num()]||0;
+    $('dnia1').innerHTML=d?'Dzień <b>'+d+'</b> z 24':'';
+    $('znaczek').textContent=d?d+'/24':'';
+    B.classList.toggle('dz',!!d);
+  }
+  fetch('dni.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{
+    for(const d in j) if(+d>=1&&+d<=24&&Array.isArray(j[d])) for(const p of j[d]) MAP[+p]=+d;
+  }).catch(()=>{}).then(dzien);
+  addEventListener('hashchange',dzien);
+
+  const pl=(n,a,b,c)=>{const m=n%100,u=n%10;return n===1?a:(u>=2&&u<=4&&!(m>=12&&m<=14))?b:c;};
+  const kt=(n,l)=>'<div class="kt"><b>'+n+'</b><small>'+l+'</small></div>';
+  function tick(){
+    const now=new Date(),ms=new Date(now.getFullYear(),11,24,18,0,0)-now,mc=now.getMonth();
+    let kaf='',odl='';
+    if(ms>0&&mc>=10){
+      const min=Math.floor(ms/60000),d=Math.floor(min/1440),h=Math.floor(min%1440/60),mi=min%60;
+      if(d>0){
+        kaf=kt(d,d===1?'dzień':'dni')+kt(h,'godz.');
+        odl=d+' '+(d===1?'dzień':'dni')+' '+h+' '+pl(h,'godzina','godziny','godzin');
+      }else{
+        kaf=kt(h,'godz.')+kt(mi,'min');
+        odl=h+' '+pl(h,'godzina','godziny','godzin')+' '+mi+' '+pl(mi,'minuta','minuty','minut');
+      }
+      kaf='<span>do Wigilii</span>'+kaf;odl='Do Wigilii zostało <b>'+odl+'</b>';
+    }else if(ms<=0&&mc===11){
+      kaf='<span class="ws">Wesołych Świąt!</span>';odl='<b>Wesołych Świąt!</b>';
+    }
+    if($('kaf').innerHTML!==kaf)$('kaf').innerHTML=kaf;
+    if($('odl').innerHTML!==odl)$('odl').innerHTML=odl;
+    B.classList.toggle('od',!!kaf);
+  }
+  tick();setInterval(tick,20000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});
+})();
 </script></body></html>
