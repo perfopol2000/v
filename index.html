@@ -66,12 +66,15 @@ input:focus{border-color:#f3dca3;box-shadow:0 0 0 3px #f3dca355}
 #p::before{content:"";border-style:solid;border-width:.42em 0 .42em .7em;border-color:transparent transparent transparent currentColor}
 .pole.stop #p{display:flex}
 
-/* przycisk pełnego ekranu pod ramą (tylko gdy film jest widoczny, tylko w pionie) */
-.fsb{position:relative;z-index:1;flex:0 0 var(--fsh);height:var(--fsh);display:flex;align-items:center;justify-content:center}
-#fs{visibility:hidden;display:inline-flex;align-items:center;gap:.5em;font:inherit;font-size:16px;font-weight:600;color:#f3dca3;
-  padding:9px 18px;border-radius:999px;border:1.5px solid #c79a4b;background:rgba(10,24,16,.6);cursor:pointer}
-#fs svg{width:1.1em;height:1.1em}
-body.film #fs{visibility:visible}
+/* przyciski pod ramą: pełny ekran i zapis filmu (tylko gdy film jest widoczny, tylko w pionie) */
+.fsb{position:relative;z-index:1;flex:0 0 var(--fsh);height:var(--fsh);display:flex;align-items:center;justify-content:center;gap:10px}
+#fs,#d{visibility:hidden;display:inline-flex;align-items:center;gap:.5em;font:inherit;font-size:16px;font-weight:600;line-height:normal;color:#f3dca3;
+  padding:9px 16px;border-radius:999px;border:1.5px solid #c79a4b;background:rgba(10,24,16,.6);cursor:pointer;white-space:nowrap;
+  text-decoration:none;-webkit-tap-highlight-color:transparent}
+#fs svg,#d svg{width:1.1em;height:1.1em;flex:none}
+#fs:active,#d:active{background:rgba(199,154,75,.28)}
+body.film #fs,body.film #d{visibility:visible}
+@media (max-width:359px){.fsb{gap:6px}#fs,#d{font-size:14.5px;padding:9px 11px}}
 @media (orientation:landscape) and (max-height:520px){.fsb{display:none}}
 @media (prefers-reduced-motion:reduce){.l::after{animation:none;opacity:.55}#snieg{display:none}}
 
@@ -138,7 +141,7 @@ body.zamk #zam{display:block}
   <svg class="gal" id="galF" aria-hidden="true"></svg>
   <div id="lampki" aria-hidden="true"></div>
 </div>
-<div class="fsb"><button id="fs" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Pełny ekran</button></div>
+<div class="fsb"><button id="fs" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Pełny ekran</button><a id="d" download role="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11.5M6.5 10 12 15.5 17.5 10M4.5 20h15"/></svg>Zapisz film</a></div>
 <div class="blokodl" id="blokodl"><div class="odl" id="odl"></div><div class="kaf" id="kaf"></div></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -170,13 +173,16 @@ async function go(code){
 
 /* ---- ramka: proporcje pola, przycisk Odtwórz, pełny ekran, girlanda, lampki, śnieg (bez zmian w load/go) ---- */
 (function(){
-  const v=$('v'), pole=$('pole'), rama=$('rama'), wrap=$('wrap'), lampki=$('lampki'), gB=$('galB'), gF=$('galF'), fs=$('fs');
+  const v=$('v'), pole=$('pole'), rama=$('rama'), wrap=$('wrap'), lampki=$('lampki'), gB=$('galB'), gF=$('galF'), fs=$('fs'), zap=$('d');
   const cicho=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
   const widac=()=>v.style.display==='block'&&v.getAttribute('src');
   let tm=0, ar=1.42;
 
   v.addEventListener('loadedmetadata',()=>{
     if(v.videoWidth&&v.videoHeight){ar=v.videoWidth/v.videoHeight;pole.style.setProperty('--ar',ar.toFixed(4));}
+    // zapis na telefon: ten sam odszyfrowany plik, który gra w ramce
+    const nr=(location.hash.slice(1).split('.')[0]||'').replace(/[^0-9a-z]/gi,'').slice(0,8);
+    if(v.getAttribute('src')){zap.href=v.getAttribute('src');zap.download='wesolych-swiat'+(nr?'-'+nr:'')+'.mp4';}
     document.body.classList.add('film');
     przelicz();
   });
@@ -186,7 +192,7 @@ async function go(code){
   v.addEventListener('play',()=>pole.classList.remove('stop'));
   v.addEventListener('playing',()=>pole.classList.remove('stop'));
   v.addEventListener('emptied',()=>{clearTimeout(tm);pole.classList.remove('stop');pole.style.removeProperty('--ar');
-    document.body.classList.remove('film');przelicz();});
+    document.body.classList.remove('film');zap.removeAttribute('href');przelicz();});
   v.addEventListener('click',()=>{if(v.paused)v.play().catch(()=>{});else v.pause();});
   v.addEventListener('contextmenu',e=>e.preventDefault());
   $('p').addEventListener('click',()=>{v.muted=true;v.play().catch(()=>{});});
